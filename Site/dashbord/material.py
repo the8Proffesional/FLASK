@@ -193,15 +193,48 @@ def update_material(material_id):
     material = Material.query.get_or_404(material_id)
     models = Model.query.all()
     utilisateurs = Utilisateur.query.all()
+    osversions = OsVersions.query.all()
+    officeVersions = Officeversions.query.all()
+    antivirus = Antivirus.query.all()
+    
     userid= Utilisateur.query.get(material.utilisateur_id).id
+    
+    # Récupérer le type de matériel actuel pour l'affichage conditionnel
+    current_model = Model.query.get(material.model_id)
+    selected_type_id = current_model.type_material_id if current_model else None
+
     if request.method == 'POST':
         material.inventaire_number = request.form.get('ort')
         material.serial_number = request.form.get('sn')
         material.model_id = request.form.get('ModelId', type=int)
         material.utilisateur_id = request.form.get('UserId', type=int)
+        
+        # Mise à jour des versions si c'est un ordinateur
+        new_model = Model.query.get(material.model_id)
+        if new_model and new_model.type_material_id in [1, 2]:
+            material.os_version_id = request.form.get('osversion', type=int)
+            material.office_version_id = request.form.get('officeVersion', type=int)
+            material.antivirus_id = request.form.get('antivirus', type=int)
+        else:
+            material.os_version_id = None
+            material.office_version_id = None
+            material.antivirus_id = None
+
         db.session.commit() 
         return redirect(url_for('material.manage_Materials'))
-    return render_template('update_selected_material.html', name=session['user'], material=material, models=models, utilisateurs=utilisateurs, selected_Model=material.model_id, selected_User=userid)
+    
+    return render_template('update_selected_material.html', 
+                           name=session['user'], 
+                           material=material, 
+                           models=models, 
+                           utilisateurs=utilisateurs, 
+                           selected_Model=material.model_id, 
+                           selected_User=userid,
+                           osversions=osversions,
+                           officeVersions=officeVersions,
+                           antivirus=antivirus,
+                           selected_type_id=selected_type_id)
+
 
 
 @material.route('/delete_material/<int:material_id>', methods=['GET'])

@@ -38,11 +38,45 @@
                         <label for="ort" class="form-label">Numéro invantaire</label>
                         <input type="text" class="form-control" id="ort" name="ort" required value="{{ material.inventaire_number }}">
                     </div>
-                    <div class="mb-3">
+                                        <div class="mb-3">
                         <label for="sn" class="form-label">Numéro de Série</label>
                         <input type="text" class="form-control" id="sn" name="sn" required value="{{ material.serial_number }}">
                     </div>
+
+                    {% if selected_type_id == 1 or selected_type_id == 2 %}
+                    <div class="mb-3">
+                        <label for="osversion" class="form-label fw-bold">Version du système d'exploitation</label>
+                        <select class="form-control" id="osversion" name="osversion">
+                        <option value="-1" disabled {% if not material.os_version_id %} selected {% endif %}>Choisir une version</option>
+                        {% for osversion in osversions %}
+                                <option value="{{ osversion.id }}" {% if material.os_version_id == osversion.id %} selected {% endif %}>{{ osversion.os_version }}</option>         
+                        {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="officeVersion" class="form-label fw-bold">Version de Microsoft Office</label>
+                        <select class="form-control" id="officeVersion" name="officeVersion">
+                            <option value="-1" disabled {% if not material.office_version_id %} selected {% endif %}>Choisir une version d'Office</option>
+                            {% for officeversion in officeVersions %}
+                                    <option value="{{ officeversion.id }}" {% if material.office_version_id == officeversion.id %} selected {% endif %}>{{ officeversion.office_version }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="antivirus" class="form-label fw-bold">Antivirus</label>
+                        <select class="form-control" id="antivirus" name="antivirus">
+                            <option value="-1" disabled {% if not material.antivirus_id %} selected {% endif %}>Choisir un antivirus</option>
+                            {% for anti in antivirus %}
+                                    <option value="{{ anti.id }}" {% if material.antivirus_id == anti.id %} selected {% endif %}>{{ anti.antivirus_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
                     <button type="submit" class="form-control btn btn-success">Mettre à jour Matérial</button>
+
                 </form>
             </div>
         </div>

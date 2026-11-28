@@ -39,12 +39,6 @@
                 </div>
                 <div class="card-footer d-flex justify-content-between">
                     <a href="javascript:history.back()" class="btn btn-secondary">Retour</a>
-                    {% if name %}
-                    <div>
-                        <a href="{{ url_for('material.update_material', material_id=material.id) }}" class="btn btn-warning">Modifier</a>
-                        <a href="{{ url_for('material.delete_material', material_id=material.id) }}" class="btn btn-danger" onclick="return confirm('Supprimer?')">Supprimer</a>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
         </div>

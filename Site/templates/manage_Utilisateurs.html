@@ -54,6 +54,7 @@
                     <thead>
                     <tr>
                       <th scope="col">Utilisateurs</th>
+                      <th scope="col">Téléphone</th>
                       <th class="float-end" scope="col">Action</th>
                     </tr>
                   </thead>
@@ -61,6 +62,7 @@
                     {% for utilisateur in utilisateurs %}
                     <tr>
                       <td>{{ utilisateur.nomUtilisateur }}</td>
+                      <td>{{ utilisateur.Telephone }}</td>
                       <td>
                         <div class="btn-group float-end" role="group" aria-label="Basic example">
                             <a href="{{ url_for('utilisateur.update_Utilisateur', id=utilisateur.id) }}" class="btn btn-warning">Modifier</a>

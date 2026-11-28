@@ -154,9 +154,9 @@ def manage_Materials():
 
     return render_template('Manage_Material.html',  name=session['user'], submitted=False, arrondissements=arrondissements, selected_arrondissement=-1)
 
-@material.route('/detail_material/<int:material_id>', methods=['GET'])
+@material.route('/detail_material2/<int:material_id>', methods=['GET'])
 def detail_material(material_id):
-    if 'user' not in session and 'user_id' not in request.form:
+    if 'user' not in session:
         return redirect(url_for('admin.admin'))
     
     material = Material.query.get_or_404(material_id)

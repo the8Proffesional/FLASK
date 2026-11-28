@@ -6,24 +6,23 @@
     <div class="row justify-content-center">
         <div class="col-md-8 my-5">
             <div class="card shadow">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0">Fiche Matériel : {{ material.inventaire_number }}</h4>
-                    <span class="badge bg-light text-primary fs-6">{{ type_material.typeMaterial }}</span>
+                <div class="card-header bg-primary text-white px-2">
+                    <span class="badge bg-light text-primary fs-6">{{ type_material.typeMaterial }} {{ marque.MarqueName }} {{ model.modelname }}</span>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6 border-end">
                             <h5 class="text-muted border-bottom pb-2 mb-3">Technique</h5>
-                            <p><strong>Inventaire:</strong> {{ material.inventaire_number }}</p>
+                            
+                            <p><strong>ORT:</strong> {{ material.inventaire_number }}</p>
                             <p><strong>Série:</strong> {{ material.serial_number }}</p>
-                            <p><strong>Marque:</strong> {{ marque.MarqueName }}</p>
-                            <p><strong>Modèle:</strong> {{ model.modelname }}</p>
+                            
                         </div>
                         <div class="col-md-6">
                             <h5 class="text-muted border-bottom pb-2 mb-3">Affectation</h5>
-                            <p><strong>Utilisateur:</strong> {{ utilisateur.nomUtilisateur }}</p>
-                            <p><strong>Département:</strong> {{ departement.departement }}</p>
                             <p><strong>Arrondissement:</strong> {{ arrondissement.arondissement }}</p>
+                            <p><strong>Département:</strong> {{ departement.departement }}</p>
+                            <p><strong>Utilisateur:</strong> {{ utilisateur.nomUtilisateur }}</p>
                         </div>
                     </div>
                     

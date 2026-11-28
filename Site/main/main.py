@@ -65,7 +65,7 @@ def detail_material(material_id):
     
     
     
-    return render_template('detailmaterial.html', 
+    return render_template('detailmaterial_new.html', 
                            material=material, 
                            model=model, 
                            type_material=type_material, 

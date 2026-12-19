@@ -25,6 +25,17 @@
               <li class="nav-item">
                 <a class="nav-link" href="#">Contact</a>
               </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.admin') }}">Admin</a>
+              </li>
+
+              {% if session %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('admin.logout') }}">Déconnexion</a>
+              </li>
+              {% endif %}
+              
               
             </ul>
           </div>

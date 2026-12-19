@@ -1,0 +1,9 @@
+declaration {
+    {id:int}
+    {date_dec:datetime}
+    {description_dec:text}
+    {date_inter:datetime}
+    {description:text}
+    {fg_id_user:Utilisateur}
+    {fg_mat_id:Material}
+}

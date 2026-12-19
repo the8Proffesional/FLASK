@@ -30,6 +30,8 @@ class Utilisateur(db.Model):
     nomUtilisateur = db.Column(db.String(50), unique=True, nullable=False)
     Telephone = db.Column(db.String(20), nullable=True)
     departement = db.Column(db.Integer, db.ForeignKey('departement.id'), nullable=False)
+    materials = db.relationship('Material', backref='utilisateur', lazy=True)
+    Declarations = db.relationship('Declaration', backref='Declaration', lazy=True)
 
     def __repr__(self):
         return f"Nom : {self.nomUtilisateur} - Departement : {self.departement}"
@@ -88,9 +90,21 @@ class Material(db.Model):
     os_version_id = db.Column(db.Integer, db.ForeignKey('os_versions.id'), nullable=True)
     office_version_id = db.Column(db.Integer, db.ForeignKey('officeversions.id'), nullable=True)
     antivirus_id = db.Column(db.Integer, db.ForeignKey('antivirus.id'), nullable=True)
+    user = db.relationship('Utilisateur', backref='materials')
+    Declarations = db.relationship('Declaration', backref='Declaration', lazy=True)
     
-    
-
     def __repr__(self):
         return f"Material : {self.serial_number} - Model ID : {self.model_id} - Utilisateur ID : {self.utilisateur_id}"
+
+class Declaration(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    date_dec = db.Column(db.DateTime, nullable=False)
+    description_dec = db.Column(db.Text, nullable=False)
+    date_inter = db.Column(db.DateTime, nullable=False)
+    description = db.Column(db.Text, nullable=False)
+    fg_id_user = db.Column(db.Integer, db.ForeignKey('utilisateur.id'), nullable=False)
+    fg_mat_id = db.Column(db.Integer, db.ForeignKey('material.id'), nullable=False)
+
+    def __repr__(self):
+        return f"Declaration : {self.date_dec} - {self.description_dec} - User ID : {self.fg_id_user} - Material ID : {self.fg_mat_id}"
 

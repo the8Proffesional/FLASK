@@ -1,105 +1,147 @@
 {% extends 'base.html' %}
-{% block title %} Accueil {% endblock %}
+{% block title %} Accueil — INFOWARE {% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <div class="row" id="section-existante">
-        <div class="col-12 text-center my-3">
-            <h2>Page d'accueil</h2>
-            <p>Ceci est la page d'accueil de notre site web.</p>
-            <a href="{{ url_for('admin.admin') }}" class="btn btn-primary">Tableau de bord administration</a>
+<div class="container">
+    <div id="section-existante">
+        <div class="hero-banner mb-4">
+            <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+                <div class="col-lg-8">
+                    <span class="badge bg-light text-primary mb-2 px-3 py-2">
+                        <i class="bi bi-pc-display-horizontal me-1"></i> Parc Informatique
+                    </span>
+                    <h1 class="h2 fw-bold mb-2">Portail de gestion du matériel</h1>
+                    <p class="mb-0">Sélectionnez un arrondissement, un département puis un utilisateur pour consulter ses équipements ou déclarer une panne.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('admin.admin') }}" class="btn btn-light text-primary fw-bold px-4 py-2 shadow-sm">
+                        <i class="bi bi-speedometer2 me-1"></i> Administration
+                    </a>
+                </div>
+            </div>
         </div>
 
-        <div class="col-12 text-left my-3">
-            <h2>Liste des arrondissements</h2>
-            <div class="row list-group">
-                {% for arrondissement in arrondissements %}
-                <form method="GET" action="{{ url_for('main.show_departements') }}">
-                    <button name="id" value="{{ arrondissement.id }}" type="submit" class="list-group-item list-group-item-action list-group-item-primary text-black-50 fw-bold">
-                    {{ arrondissement.arondissement }}
-                    </button>
-                </form>
-                
-                {% for departement in departements %}
-                {% if departements and  departement.arondissement==arrondissement.id %}
-                
-                <form  method="GET"  action="{{ url_for('main.show_departements') }}">
-                    <button name="depa_id" value="{{ departement.id }}" type="submit" class="list-group-item list-group-item-action list-group-item-warning text-black fw-bold">
-                        {{ departement.departement}}
-                    </button>
-                    <input type="hidden" name="id" value="{{ departement.arondissement }}">
-                    <input type="hidden" name="arr_id" value="{{ departement.arondissement }}">
-                </form>
+        <div class="card">
+            <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <h2 class="h5 mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-diagram-3 text-primary"></i>
+                    Liste des arrondissements
+                </h2>
+                <span class="badge bg-primary-subtle text-primary">{{ arrondissements|length }}</span>
+            </div>
+            <div class="card-body">
+                <div class="tree-list">
+                    {% for arrondissement in arrondissements %}
+                    <form method="GET" action="{{ url_for('main.show_departements') }}">
+                        <button name="id" value="{{ arrondissement.id }}" type="submit" class="tree-item-arr">
+                            <span><i class="bi bi-building text-primary me-2"></i>{{ arrondissement.arondissement }}</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </button>
+                    </form>
 
-                {% for utilisateur in utilisateurs %}
-                {% if utilisateurs and  utilisateur.departement==departement.id %}
-                
-                <form  method="GET"  action="{{ url_for('main.show_departements') }}">
-                    <button name="user_id" id="user_id" value="{{ utilisateur.id }}" type="submit" onclick="setUserId(this)" class="list-group-item list-group-item-action list-group-item-success text-danger fw-bold">
-                        {{ utilisateur.nomUtilisateur}}
-                    </button>
-                    <input type="hidden" name="id" value="{{ departement.arondissement }}">
-                    <input type="hidden" name="arr_id" value="{{ departement.arondissement }}">
-                    <input type="hidden" name="depa_id" value="{{ departement.id }}">
-                </form>
-                {% endif %}
-                {% endfor %}
+                    {% for departement in departements %}
+                    {% if departements and departement.arondissement == arrondissement.id %}
+                    <form method="GET" action="{{ url_for('main.show_departements') }}">
+                        <button name="depa_id" value="{{ departement.id }}" type="submit" class="tree-item-dep">
+                            <span><i class="bi bi-folder2-open me-2"></i>{{ departement.departement }}</span>
+                            <i class="bi bi-chevron-right small opacity-75"></i>
+                        </button>
+                        <input type="hidden" name="id" value="{{ departement.arondissement }}">
+                        <input type="hidden" name="arr_id" value="{{ departement.arondissement }}">
+                    </form>
 
-                {% endif %}
-                {% endfor %}
-                
-                
-
-                {% endfor %}
-            </div>         
+                    {% for utilisateur in utilisateurs %}
+                    {% if utilisateurs and utilisateur.departement == departement.id %}
+                    <form method="GET" action="{{ url_for('main.show_departements') }}">
+                        <button name="user_id" id="user_id" value="{{ utilisateur.id }}" type="submit" onclick="setUserId(this)" class="tree-item-user">
+                            <span><i class="bi bi-person-circle me-2"></i>{{ utilisateur.nomUtilisateur }}</span>
+                            <i class="bi bi-arrow-right-short fs-5"></i>
+                        </button>
+                        <input type="hidden" name="id" value="{{ departement.arondissement }}">
+                        <input type="hidden" name="arr_id" value="{{ departement.arondissement }}">
+                        <input type="hidden" name="depa_id" value="{{ departement.id }}">
+                    </form>
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                    {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
         </div>
-        
     </div>
+
     <form id="myform" action="{{ url_for('main.home') }}" method="POST" style="display:none">
         <input type="hidden" name="utilisateur_id" id="user">
     </form>
 
-    <div class="row" id="section-alternative">
-        <div class="col-12 text-center my-3">
-            <h2>Liste Materials Utilisateur</h2>
-            <div>
-                <h2 class="h4 text-primary" id="nom_utilisateur">{{ user.nomUtilisateur }} </h2>
-                <p>Téléphone: {{ user.Telephone }}</p>
-                <button onclick="removeLocalVariable()" class="mx-3 btn btn-danger text-decoration-underline">Oublier Utilisateur</button>
+    <div id="section-alternative">
+        <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="dash-icon dash-icon-blue">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase">Matériel affecté à</div>
+                    <h2 class="h4 mb-0 text-primary" id="nom_utilisateur">{{ user.nomUtilisateur if user else '' }}</h2>
+                    {% if user and user.Telephone %}
+                    <div class="text-muted small mt-1"><i class="bi bi-telephone me-1"></i>{{ user.Telephone }}</div>
+                    {% endif %}
+                </div>
             </div>
-            <div class="m-4 text-start">
-                <table class="table table-striped  mt-4 ">
-                        <thead>
+            <button onclick="removeLocalVariable()" class="btn btn-outline-danger">
+                <i class="bi bi-person-x me-1"></i> Changer d'utilisateur
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <h3 class="h6 mb-0 fw-bold"><i class="bi bi-laptop text-primary me-2"></i>Équipements</h3>
+                <span class="badge bg-primary-subtle text-primary">{{ Materials|length }} matériel(s)</span>
+            </div>
+            {% if Materials %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
                         <tr>
-                          <th scope="col">Modél</th>
-                          <th scope="col">ORT</th>
-                          <th scope="col">N/S</th>
-                          <th scope="col">Actions</th>
+                            <th scope="col">Modèle</th>
+                            <th scope="col">ORT</th>
+                            <th scope="col">N/S</th>
+                            <th scope="col" class="text-end">Actions</th>
                         </tr>
-                      </thead>
-                      <tbody>
+                    </thead>
+                    <tbody>
                         {% for material in Materials %}
                         <tr>
-                          <td>{{material.typeMaterial}} {{material.MarqueName}} {{material.modelname}}</td>
-                          <td>{{material.inventaire_number}}</td>
-                          <td>{{material.serial_number}}</td>
-                                                    <td>
-                            <div class="btn-group float-end" role="group" aria-label="Basic example">
-                                <a href="{{ url_for('main.detail_material', material_id=material.id) }}"  class="btn btn-primary">Details</a>
-                                <a href="{{ url_for('declaration.ajout_declaration', material_id=material.id) }}" class="btn btn-warning">Déclaration de Panne</a>
-                               
-                            </div>
-                          </td>
-
+                            <td class="fw-semibold">
+                                <span class="badge bg-light text-dark border me-1">{{ material.typeMaterial }}</span>
+                                {{ material.MarqueName }} {{ material.modelname }}
+                            </td>
+                            <td><span class="mono-pill">{{ material.inventaire_number }}</span></td>
+                            <td><span class="mono-pill">{{ material.serial_number }}</span></td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ url_for('main.detail_material', material_id=material.id) }}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-eye me-1"></i>Détails
+                                </a>
+                                <a href="{{ url_for('declaration.ajout_declaration', material_id=material.id) }}" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Déclaration de Panne
+                                </a>
+                            </td>
                         </tr>
                         {% endfor %}
-                </tbody>
-                </table>    
-            </div>       
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                Aucun matériel affecté à cet utilisateur.
+            </div>
+            {% endif %}
         </div>
     </div>
-    
 </div>
+
 <script>
 function setUserId(button) {
     const userId = button.value;
@@ -111,34 +153,29 @@ function setUserId(button) {
     }
 }
 window.addEventListener('DOMContentLoaded', () => {
-    //console.log(sessionStorage.getItem('envoye'));
     if (!sessionStorage.getItem('envoye')) {
         const valeur = localStorage.getItem('user_id');
-        console.log(valeur);
-    if (valeur !== null) {
-        sessionStorage.setItem('envoye', '1');
-        document.getElementById('user').value=valeur;
-        document.getElementById('myform').submit();
-    }
-    }else {
+        if (valeur !== null) {
+            sessionStorage.setItem('envoye', '1');
+            document.getElementById('user').value = valeur;
+            document.getElementById('myform').submit();
+        }
+    } else {
         sessionStorage.removeItem('envoye');
     }
 });
 
-if (localStorage.getItem('user_id')) {  
-        document.getElementById('section-existante').style.display = 'none';
-        document.getElementById('section-alternative').style.display = 'block';
-} 
-else {
-        document.getElementById('section-existante').style.display = 'block';
-        document.getElementById('section-alternative').style.display = 'none';
+if (localStorage.getItem('user_id')) {
+    document.getElementById('section-existante').style.display = 'none';
+    document.getElementById('section-alternative').style.display = 'block';
+} else {
+    document.getElementById('section-existante').style.display = 'block';
+    document.getElementById('section-alternative').style.display = 'none';
 }
 function removeLocalVariable() {
-        // supprimer la valeur du variable dans une localestorage
     localStorage.removeItem('user_id');
     document.getElementById('section-alternative').style.display = 'none';
     document.getElementById('section-existante').style.display = 'block';
 }
 </script>
 {% endblock %}
-

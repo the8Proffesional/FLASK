@@ -1,33 +1,48 @@
 {% extends 'base.html' %}
-{% block title %} Administration {% endblock %}
+{% block title %} Connexion Administration — INFOWARE {% endblock %}
 
 {% block body %}
-<div class="container-fluid">
-    <div class="row">
-        {% if message %}
-        <div class="col-8 mx-auto my-3 alert alert-warning alert-dismissible fade show" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+<div class="container">
+    <div class="auth-card">
+        <div class="card">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="auth-icon-circle">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <h2 class="h4 mb-1">Espace Administration</h2>
+                    <p class="text-muted small mb-0">Connectez-vous pour gérer le parc et les déclarations.</p>
+                </div>
+
+                {% if message %}
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>{{ message }}</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label">Nom d'utilisateur</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="bi bi-person text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 rounded-end-3" id="nom" name="name" placeholder="Entrez votre identifiant" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label for="pw" class="form-label">Mot de passe</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-3"><i class="bi bi-key text-muted"></i></span>
+                            <input type="password" class="form-control border-start-0 rounded-end-3" id="pw" name="pw" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Se connecter
+                    </button>
+                </form>
+            </div>
         </div>
-        {% endif %}
-        <div class="col-12 text-center my-3">
-            <h2>S'enregistrer</h2>
-        </div>
-        
-        <form class="col-8  mx-auto col-lg-4 col-md-6" method="POST">
-            <div class="mb-3">
-              <label for="nom" class="form-label">Nom :</label>
-              <input type="text" class="form-control" id="nom" name="name" >
-            </div>
-            <div class="mb-3">
-              <label for="pw" class="form-label">Mot de passe :</label>
-              <input type="password" class="form-control" id="pw" name="pw">
-            </div>
-            <div class="mb-3">
-              <button type="submit" class="form-control btn btn-primary">Entrer</button>
-            </div>
-            
-          </form>
     </div>
 </div>
 {% endblock %}

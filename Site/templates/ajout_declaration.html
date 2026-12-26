@@ -1,60 +1,80 @@
 {% extends 'base.html' %}
-{% block title %} Déclaration de Panne {% endblock %}
+{% block title %} Déclaration de Panne — INFOWARE {% endblock %}
 
 {% block body %}
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-md-8 my-5">
-            <div class="card shadow">
-                <div class="card-header bg-warning text-dark px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h4 class="mb-0">Déclaration de Panne</h4>
-                    <span class="badge bg-light text-dark fs-6">
+        <div class="col-lg-8 my-3">
+            <div class="card">
+                <div class="card-header bg-warning bg-opacity-25 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2 py-3">
+                    <div>
+                        <div class="small text-uppercase fw-semibold text-warning-emphasis">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i> Support technique
+                        </div>
+                        <h2 class="h4 mb-0">Déclaration de Panne</h2>
+                    </div>
+                    <span class="badge bg-white text-dark border px-3 py-2">
                         {{ type_material.typeMaterial if type_material else '' }}
                         {{ marque.MarqueName if marque else '' }}
                         {{ model.modelname if model else '' }}
                     </span>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-4">
                     {% if success %}
-                    <div class="alert alert-success" role="alert">
-                        {{ success }}
+                    <div class="alert alert-success d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>{{ success }}</span>
                     </div>
                     {% endif %}
                     {% if error %}
-                    <div class="alert alert-danger" role="alert">
-                        {{ error }}
+                    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <span>{{ error }}</span>
                     </div>
                     {% endif %}
 
-                    <div class="row">
-                        <div class="col-md-6 border-end">
-                            <h5 class="text-muted border-bottom pb-2 mb-3">Utilisateur</h5>
-                            <p><strong>Nom :</strong> {{ utilisateur.nomUtilisateur }}</p>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h5 class="h6 text-uppercase text-muted border-bottom pb-2 mb-3">
+                                <i class="bi bi-person-circle me-1 text-primary"></i> Utilisateur
+                            </h5>
+                            <div class="mb-2"><span class="text-muted">Nom :</span> <strong>{{ utilisateur.nomUtilisateur }}</strong></div>
                             {% if utilisateur.Telephone %}
-                            <p><strong>Téléphone :</strong> {{ utilisateur.Telephone }}</p>
+                            <div class="mb-2"><span class="text-muted">Téléphone :</span> <strong>{{ utilisateur.Telephone }}</strong></div>
                             {% endif %}
                             {% if arrondissement %}
-                            <p><strong>Arrondissement :</strong> {{ arrondissement.arondissement }}</p>
+                            <div class="mb-2"><span class="text-muted">Arrondissement :</span> <strong>{{ arrondissement.arondissement }}</strong></div>
                             {% endif %}
                             {% if departement %}
-                            <p><strong>Département :</strong> {{ departement.departement }}</p>
+                            <div><span class="text-muted">Département :</span> <strong>{{ departement.departement }}</strong></div>
                             {% endif %}
                         </div>
                         <div class="col-md-6">
-                            <h5 class="text-muted border-bottom pb-2 mb-3">Détails du Matériel</h5>
-                            <p><strong>Modèle :</strong> {{ type_material.typeMaterial if type_material else '' }} {{ marque.MarqueName if marque else '' }} {{ model.modelname if model else '' }}</p>
-                            <p><strong>ORT :</strong> {{ material.inventaire_number }}</p>
-                            <p><strong>N/S :</strong> {{ material.serial_number }}</p>
+                            <h5 class="h6 text-uppercase text-muted border-bottom pb-2 mb-3">
+                                <i class="bi bi-laptop me-1 text-warning"></i> Détails du Matériel
+                            </h5>
+                            <div class="mb-2">
+                                <span class="text-muted">Modèle :</span>
+                                <strong>{{ type_material.typeMaterial if type_material else '' }} {{ marque.MarqueName if marque else '' }} {{ model.modelname if model else '' }}</strong>
+                            </div>
+                            <div class="mb-2 d-flex justify-content-between align-items-center">
+                                <span class="text-muted">ORT</span>
+                                <span class="mono-pill">{{ material.inventaire_number }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">N/S</span>
+                                <span class="mono-pill">{{ material.serial_number }}</span>
+                            </div>
                         </div>
                     </div>
 
                     {% if os_version or office_version or antivirus %}
-                    <div class="row mt-2">
-                        <div class="col-12">
-                            <h6 class="text-muted border-bottom pb-2 mb-2">Logiciels</h6>
-                            {% if os_version %}<span class="badge bg-secondary me-2">OS: {{ os_version.os_version }}</span>{% endif %}
-                            {% if office_version %}<span class="badge bg-info text-dark me-2">Office: {{ office_version.office_version }}</span>{% endif %}
-                            {% if antivirus %}<span class="badge bg-success me-2">Antivirus: {{ antivirus.antivirus_name }}</span>{% endif %}
+                    <div class="mt-4 pt-3 border-top">
+                        <h6 class="text-uppercase text-muted small mb-2"><i class="bi bi-window-stack me-1"></i> Logiciels</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if os_version %}<span class="badge bg-secondary-subtle text-secondary-emphasis border px-3 py-2">{{ os_version.os_version }}</span>{% endif %}
+                            {% if office_version %}<span class="badge bg-info-subtle text-info-emphasis border px-3 py-2">{{ office_version.office_version }}</span>{% endif %}
+                            {% if antivirus %}<span class="badge bg-success-subtle text-success-emphasis border px-3 py-2">{{ antivirus.antivirus_name }}</span>{% endif %}
                         </div>
                     </div>
                     {% endif %}
@@ -63,12 +83,16 @@
 
                     <form method="POST" action="{{ url_for('declaration.ajout_declaration', material_id=material.id) }}">
                         <div class="mb-3">
-                            <label for="description_dec" class="form-label fw-bold">Description de la panne</label>
-                            <textarea class="form-control" id="description_dec" name="description_dec" rows="4" placeholder="Décrivez la panne rencontrée..." required></textarea>
+                            <label for="description_dec" class="form-label">Description de la panne</label>
+                            <textarea class="form-control" id="description_dec" name="description_dec" rows="4" placeholder="Décrivez précisément la panne rencontrée..." required></textarea>
                         </div>
-                        <div class="d-flex justify-content-between">
-                            <a href="{{ url_for('main.home') }}" class="btn btn-secondary">Retour</a>
-                            <button type="submit" class="btn btn-warning fw-bold">Envoyer la déclaration</button>
+                        <div class="d-flex justify-content-between flex-wrap gap-2">
+                            <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Retour
+                            </a>
+                            <button type="submit" class="btn btn-warning px-4">
+                                <i class="bi bi-send me-1"></i> Envoyer la déclaration
+                            </button>
                         </div>
                     </form>
                 </div>

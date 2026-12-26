@@ -157,3 +157,19 @@ def add_intervention(declaration_id):
     db.session.commit()
     flash("L'intervention a été enregistrée avec succès.", 'success')
     return redirect(url_for('declaration.list_declarations', **redirect_kwargs))
+
+
+@declaration.route('/declarations/<int:declaration_id>/intervention/reset', methods=['POST'])
+def reset_intervention(declaration_id):
+    if 'user' not in session:
+        return redirect(url_for('admin.admin'))
+
+    dec = Declaration.query.get_or_404(declaration_id)
+    selected_date = request.form.get('selected_date', '').strip()
+    redirect_kwargs = {'date_dec': selected_date} if selected_date else {}
+
+    dec.date_inter = None
+    dec.description = None
+    db.session.commit()
+    flash("L'intervention a été réinitialisée.", 'info')
+    return redirect(url_for('declaration.list_declarations', **redirect_kwargs))

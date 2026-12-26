@@ -1,2 +1,5 @@
 --global
 __pycache__
+.vercel
+.env
+.env.local

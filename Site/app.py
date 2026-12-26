@@ -1,3 +1,4 @@
+import os
 from flask import  Flask
 
 from dashbord.models import ModelMaterial
@@ -18,13 +19,30 @@ from extentions import db
 from models import Arondissement, User, OsVersions, Officeversions, Antivirus, MaterialType, Marque
 from werkzeug.security import generate_password_hash
 
+def _resolve_database_uri():
+    db_url = os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL')
+    if db_url:
+        if db_url.startswith('postgres://'):
+            db_url = db_url.replace('postgres://', 'postgresql+psycopg://', 1)
+        elif db_url.startswith('postgresql://'):
+            db_url = db_url.replace('postgresql://', 'postgresql+psycopg://', 1)
+        return db_url
+    if os.environ.get('VERCEL'):
+        return 'sqlite:////tmp/site.db'
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    return 'sqlite:///' + os.path.join(root_dir, 'instance', 'site.db')
+
+
 def createApp():
 
     app = Flask(__name__)
-    app.secret_key = 'infoware'
+    app.secret_key = os.environ.get('SECRET_KEY', 'infoware')
 
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///site.db'
+    db_uri = _resolve_database_uri()
+    app.config['SQLALCHEMY_DATABASE_URI'] = db_uri
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    if db_uri.startswith('postgresql'):
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True}
 
     app.register_blueprint(main)
     app.register_blueprint(about)
@@ -122,13 +140,15 @@ def createApp():
                 db.session.add(Antivirus(antivirus_name=version))
                 db.session.commit()
 
-        user = User(name='adil', password=generate_password_hash('infoware'))
-
         if not User.query.filter_by(name='adil').first():
+            user = User(name='adil', password=generate_password_hash('infoware'))
             db.session.add(user)
             db.session.commit()
         
     return app
 
+
+app = createApp()
+
 if __name__ == '__main__':
-    createApp().run(debug=True)
+    app.run(debug=True)

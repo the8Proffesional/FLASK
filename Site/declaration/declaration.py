@@ -82,16 +82,34 @@ def list_declarations():
     if 'user' not in session:
         return redirect(url_for('admin.admin'))
 
+    show_all = request.args.get('all') == '1'
     selected_date = request.args.get('date_dec', '').strip()
+    selected_status = request.args.get('status', '').strip()
+    if selected_status not in ('pending', 'done'):
+        selected_status = ''
+
+    if not show_all and not selected_date:
+        selected_date = datetime.now().strftime('%Y-%m-%d')
+
     query = Declaration.query
 
-    if selected_date:
+    if not show_all and selected_date:
         try:
             start_dt = datetime.strptime(selected_date, '%Y-%m-%d')
             end_dt = start_dt + timedelta(days=1)
             query = query.filter(Declaration.date_dec >= start_dt, Declaration.date_dec < end_dt)
         except ValueError:
-            selected_date = ''
+            selected_date = datetime.now().strftime('%Y-%m-%d')
+            start_dt = datetime.strptime(selected_date, '%Y-%m-%d')
+            end_dt = start_dt + timedelta(days=1)
+            query = query.filter(Declaration.date_dec >= start_dt, Declaration.date_dec < end_dt)
+    elif show_all:
+        selected_date = ''
+
+    if selected_status == 'pending':
+        query = query.filter(Declaration.date_inter.is_(None))
+    elif selected_status == 'done':
+        query = query.filter(Declaration.date_inter.isnot(None))
 
     declarations_db = query.order_by(Declaration.date_dec.desc()).all()
     declarations_list = []
@@ -121,7 +139,23 @@ def list_declarations():
         name=session['user'],
         declarations=declarations_list,
         selected_date=selected_date,
+        selected_status=selected_status,
+        show_all=show_all,
     )
+
+
+def _redirect_kwargs_from_form():
+    selected_date = request.form.get('selected_date', '').strip()
+    selected_status = request.form.get('selected_status', '').strip()
+    show_all = request.form.get('show_all') == '1'
+    kwargs = {}
+    if show_all:
+        kwargs['all'] = '1'
+    elif selected_date:
+        kwargs['date_dec'] = selected_date
+    if selected_status in ('pending', 'done'):
+        kwargs['status'] = selected_status
+    return kwargs
 
 
 @declaration.route('/declarations/<int:declaration_id>/intervention', methods=['POST'])
@@ -130,11 +164,9 @@ def add_intervention(declaration_id):
         return redirect(url_for('admin.admin'))
 
     dec = Declaration.query.get_or_404(declaration_id)
-    selected_date = request.form.get('selected_date', '').strip()
     date_inter_str = request.form.get('date_inter', '').strip()
     description = request.form.get('description', '').strip()
-
-    redirect_kwargs = {'date_dec': selected_date} if selected_date else {}
+    redirect_kwargs = _redirect_kwargs_from_form()
 
     if not date_inter_str or not description:
         flash("Veuillez renseigner la date et la description de l'intervention.", 'danger')
@@ -165,8 +197,7 @@ def reset_intervention(declaration_id):
         return redirect(url_for('admin.admin'))
 
     dec = Declaration.query.get_or_404(declaration_id)
-    selected_date = request.form.get('selected_date', '').strip()
-    redirect_kwargs = {'date_dec': selected_date} if selected_date else {}
+    redirect_kwargs = _redirect_kwargs_from_form()
 
     dec.date_inter = None
     dec.description = None

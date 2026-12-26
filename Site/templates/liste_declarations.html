@@ -31,6 +31,9 @@
     <div class="card mb-4">
         <div class="card-body py-3">
             <form method="GET" action="{{ url_for('declaration.list_declarations') }}" class="row g-2 align-items-end">
+                {% if selected_status %}
+                <input type="hidden" name="status" value="{{ selected_status }}">
+                {% endif %}
                 <div class="col-sm-6 col-md-4">
                     <label for="date_dec" class="form-label mb-1">
                         <i class="bi bi-calendar3 me-1 text-primary"></i> Filtrer par date de déclaration
@@ -42,8 +45,12 @@
                         <i class="bi bi-funnel me-1"></i> Filtrer
                     </button>
                     {% if selected_date %}
-                    <a href="{{ url_for('declaration.list_declarations') }}" class="btn btn-outline-secondary ms-1">
+                    <a href="{{ url_for('declaration.list_declarations', all=1, status=selected_status if selected_status else None) }}" class="btn btn-outline-secondary ms-1">
                         <i class="bi bi-x-lg me-1"></i> Toutes les dates
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('declaration.list_declarations', status=selected_status if selected_status else None) }}" class="btn btn-outline-primary ms-1">
+                        <i class="bi bi-calendar-check me-1"></i> Aujourd'hui
                     </a>
                     {% endif %}
                 </div>
@@ -53,6 +60,24 @@
                     </span>
                 </div>
             </form>
+
+            <hr class="my-3">
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="small fw-bold text-muted me-1"><i class="bi bi-sliders me-1"></i>Statut :</span>
+                <a href="{{ url_for('declaration.list_declarations', all=1 if show_all else None, date_dec=selected_date if selected_date else None) }}"
+                   class="btn btn-sm {{ 'btn-dark' if not selected_status else 'btn-outline-secondary' }}">
+                    Toutes
+                </a>
+                <a href="{{ url_for('declaration.list_declarations', all=1 if show_all else None, date_dec=selected_date if selected_date else None, status='pending') }}"
+                   class="btn btn-sm {{ 'btn-warning text-dark' if selected_status == 'pending' else 'btn-outline-warning text-dark' }}">
+                    <i class="bi bi-hourglass-split me-1"></i>En attente
+                </a>
+                <a href="{{ url_for('declaration.list_declarations', all=1 if show_all else None, date_dec=selected_date if selected_date else None, status='done') }}"
+                   class="btn btn-sm {{ 'btn-success' if selected_status == 'done' else 'btn-outline-success' }}">
+                    <i class="bi bi-check-circle me-1"></i>Traitées
+                </a>
+            </div>
         </div>
     </div>
 
@@ -118,6 +143,8 @@
                 {% if item.declaration.date_inter or item.declaration.description %}
                 <form method="POST" action="{{ url_for('declaration.reset_intervention', declaration_id=item.declaration.id) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir réinitialiser cette intervention ?');">
                     <input type="hidden" name="selected_date" value="{{ selected_date }}">
+                    <input type="hidden" name="selected_status" value="{{ selected_status }}">
+                    <input type="hidden" name="show_all" value="{{ '1' if show_all else '' }}">
                     <button type="submit" class="btn btn-sm btn-outline-danger">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser
                     </button>
@@ -127,6 +154,8 @@
 
             <form method="POST" action="{{ url_for('declaration.add_intervention', declaration_id=item.declaration.id) }}" class="row g-2 align-items-end">
                 <input type="hidden" name="selected_date" value="{{ selected_date }}">
+                <input type="hidden" name="selected_status" value="{{ selected_status }}">
+                <input type="hidden" name="show_all" value="{{ '1' if show_all else '' }}">
                 <div class="col-md-3">
                     <label for="date_inter_{{ item.declaration.id }}" class="form-label form-label-sm mb-1">Date d'intervention</label>
                     <input type="datetime-local" class="form-control form-control-sm" id="date_inter_{{ item.declaration.id }}" name="date_inter" value="{{ item.declaration.date_inter.strftime('%Y-%m-%dT%H:%M') if item.declaration.date_inter else '' }}" required>
@@ -148,7 +177,11 @@
     <div class="card">
         <div class="card-body text-center py-5 text-muted">
             <i class="bi bi-clipboard-x fs-1 d-block mb-2 opacity-50"></i>
-            {% if selected_date %}
+            {% if selected_date and selected_status %}
+            Aucune déclaration {{ 'en attente' if selected_status == 'pending' else 'traitée' }} trouvée pour le {{ selected_date }}.
+            {% elif selected_status %}
+            Aucune déclaration {{ 'en attente' if selected_status == 'pending' else 'traitée' }} trouvée.
+            {% elif selected_date %}
             Aucune déclaration trouvée pour le {{ selected_date }}.
             {% else %}
             Aucune déclaration de panne enregistrée.

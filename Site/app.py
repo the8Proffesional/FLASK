@@ -11,6 +11,7 @@ from dashbord.utilisateur import utilisateur
 from dashbord.materialType import Material_Types
 from dashbord.marques import Marques
 from dashbord.material import material
+from declaration.declaration import declaration
 
 from extentions import db
 
@@ -36,6 +37,7 @@ def createApp():
     app.register_blueprint(Marques)
     app.register_blueprint(ModelMaterial)
     app.register_blueprint(material)
+    app.register_blueprint(declaration)
 
     
 

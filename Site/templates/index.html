@@ -86,7 +86,7 @@
                                                     <td>
                             <div class="btn-group float-end" role="group" aria-label="Basic example">
                                 <a href="{{ url_for('main.detail_material', material_id=material.id) }}"  class="btn btn-primary">Details</a>
-                                <a href="#" class="btn btn-warning">Déclaration de Panne</a>
+                                <a href="{{ url_for('declaration.ajout_declaration', material_id=material.id) }}" class="btn btn-warning">Déclaration de Panne</a>
                                
                             </div>
                           </td>

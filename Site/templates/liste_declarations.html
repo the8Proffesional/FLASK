@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %} Tableau de bord - Déclarations de panne {% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12 my-3">
+            <div class="text-center">
+                <h2>Déclarations de panne</h2>
+                <p>Bienvenue, {{ name }}, sur la consultation des déclarations. <a class="mx-3 btn btn-primary" href="{{ url_for('admin.logout') }}">Déconnecter</a></p>
+                <p><a href="{{ url_for('dashbord.dashbord_page') }}">Retour au tableau de bord</a></p>
+            </div>
+
+            <div class="container mt-4">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="GET" action="{{ url_for('declaration.list_declarations') }}" class="row g-2 align-items-end justify-content-center mb-4">
+                    <div class="col-auto">
+                        <label for="date_dec" class="form-label fw-bold mb-1">Filtrer par date de déclaration</label>
+                        <input type="date" class="form-control" id="date_dec" name="date_dec" value="{{ selected_date }}">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">Filtrer</button>
+                        {% if selected_date %}
+                        <a href="{{ url_for('declaration.list_declarations') }}" class="btn btn-secondary ms-1">Toutes les dates</a>
+                        {% endif %}
+                    </div>
+                </form>
+
+                {% if declarations %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col">Date déclaration</th>
+                                <th scope="col">Utilisateur</th>
+                                <th scope="col">Matériel</th>
+                                <th scope="col">ORT / N/S</th>
+                                <th scope="col">Description de la panne</th>
+                                <th scope="col">Statut / Intervention</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in declarations %}
+                            <tr>
+                                <td class="text-nowrap">{{ item.declaration.date_dec.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>
+                                    <strong>{{ item.utilisateur.nomUtilisateur if item.utilisateur else 'N/A' }}</strong>
+                                    {% if item.departement %}
+                                    <br><small class="text-muted">{{ item.departement.departement }}{% if item.arrondissement %} — {{ item.arrondissement.arondissement }}{% endif %}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ item.type_material.typeMaterial if item.type_material else '' }}
+                                    {{ item.marque.MarqueName if item.marque else '' }}
+                                    {{ item.model.modelname if item.model else '' }}
+                                </td>
+                                <td class="text-nowrap">
+                                    {% if item.material %}
+                                    <div><strong>ORT :</strong> {{ item.material.inventaire_number }}</div>
+                                    <div><strong>N/S :</strong> {{ item.material.serial_number }}</div>
+                                    {% else %}
+                                    N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ item.declaration.description_dec }}</td>
+                                <td style="min-width: 260px;">
+                                    {% if item.declaration.date_inter %}
+                                    <span class="badge bg-success mb-1">Traitée</span>
+                                    <div class="small text-muted">{{ item.declaration.date_inter.strftime('%d/%m/%Y %H:%M') }}</div>
+                                    {% if item.declaration.description %}
+                                    <div class="small mb-2">{{ item.declaration.description }}</div>
+                                    {% endif %}
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark mb-2">En attente</span>
+                                    {% endif %}
+                                    <form method="POST" action="{{ url_for('declaration.add_intervention', declaration_id=item.declaration.id) }}" class="border rounded p-2 bg-light mt-1">
+                                        <input type="hidden" name="selected_date" value="{{ selected_date }}">
+                                        <div class="mb-2">
+                                            <label for="date_inter_{{ item.declaration.id }}" class="form-label form-label-sm mb-1 fw-bold">Date d'intervention</label>
+                                            <input type="datetime-local" class="form-control form-control-sm" id="date_inter_{{ item.declaration.id }}" name="date_inter" value="{{ item.declaration.date_inter.strftime('%Y-%m-%dT%H:%M') if item.declaration.date_inter else '' }}" required>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label for="description_{{ item.declaration.id }}" class="form-label form-label-sm mb-1 fw-bold">Intervention</label>
+                                            <textarea class="form-control form-control-sm" id="description_{{ item.declaration.id }}" name="description" rows="2" placeholder="Description de l'intervention..." required>{{ item.declaration.description or '' }}</textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-sm {{ 'btn-success' if not item.declaration.date_inter else 'btn-primary' }} w-100">
+                                            {{ 'Enregistrer' if not item.declaration.date_inter else 'Mettre à jour' }}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted h5 mt-4">
+                    {% if selected_date %}
+                    Aucune déclaration trouvée pour le {{ selected_date }}.
+                    {% else %}
+                    Aucune déclaration de panne enregistrée.
+                    {% endif %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

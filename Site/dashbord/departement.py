@@ -36,7 +36,7 @@ def delete_departement2(departement_id):
     return render_template('manage_Departements.html', name=session['user'], departements=departements, arrondissements=arrondissements, selected_arrondissement=arrond_id)
 
 
-@departement.route('/delete_departement/<int:departement_id>', methods=['GET', 'POST'])
+@departement.route('/delete_departement_from_arrondissement/<int:departement_id>', methods=['GET', 'POST'])
 def delete_departement(departement_id):   
     if 'user' not in session:
         return redirect(url_for('admin.admin'))

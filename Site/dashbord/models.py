@@ -9,7 +9,7 @@ ModelMaterial = Blueprint('model_material', __name__, template_folder='templates
 @ModelMaterial.route('/manage_Models', methods=['GET', 'POST'])
 def manage_Models():
     if 'user' not in session:
-        return redirect(url_for('adminstration.login')) 
+        return redirect(url_for('admin.admin')) 
     MaterialTypes = MaterialType.query.all()
     Marques = Marque.query.all()
     
@@ -49,7 +49,7 @@ def manage_Models():
 @ModelMaterial.route('/update_Model/<int:model_id>', methods=['GET', 'POST'])
 def update_model(model_id):   
     if 'user' not in session:
-        return redirect(url_for('adminstration.login')) 
+        return redirect(url_for('admin.admin')) 
     model = Model.query.get_or_404(model_id)
     MaterialTypeName = MaterialType.query.get_or_404(model.type_material_id)
     MarqueName = Marque.query.get_or_404(model.marque_id)
@@ -65,6 +65,8 @@ def update_model(model_id):
 
 @ModelMaterial.route('/delete_Models/<int:model_id>', methods=['GET'])
 def delete_model(model_id):
+    if 'user' not in session:
+        return redirect(url_for('admin.admin'))
     model = Model.query.get_or_404(model_id)
     db.session.delete(model)
     db.session.commit()

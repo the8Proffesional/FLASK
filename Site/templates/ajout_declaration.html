@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %} Déclaration de Panne {% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 my-5">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark px-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h4 class="mb-0">Déclaration de Panne</h4>
+                    <span class="badge bg-light text-dark fs-6">
+                        {{ type_material.typeMaterial if type_material else '' }}
+                        {{ marque.MarqueName if marque else '' }}
+                        {{ model.modelname if model else '' }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    {% if success %}
+                    <div class="alert alert-success" role="alert">
+                        {{ success }}
+                    </div>
+                    {% endif %}
+                    {% if error %}
+                    <div class="alert alert-danger" role="alert">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6 border-end">
+                            <h5 class="text-muted border-bottom pb-2 mb-3">Utilisateur</h5>
+                            <p><strong>Nom :</strong> {{ utilisateur.nomUtilisateur }}</p>
+                            {% if utilisateur.Telephone %}
+                            <p><strong>Téléphone :</strong> {{ utilisateur.Telephone }}</p>
+                            {% endif %}
+                            {% if arrondissement %}
+                            <p><strong>Arrondissement :</strong> {{ arrondissement.arondissement }}</p>
+                            {% endif %}
+                            {% if departement %}
+                            <p><strong>Département :</strong> {{ departement.departement }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-muted border-bottom pb-2 mb-3">Détails du Matériel</h5>
+                            <p><strong>Modèle :</strong> {{ type_material.typeMaterial if type_material else '' }} {{ marque.MarqueName if marque else '' }} {{ model.modelname if model else '' }}</p>
+                            <p><strong>ORT :</strong> {{ material.inventaire_number }}</p>
+                            <p><strong>N/S :</strong> {{ material.serial_number }}</p>
+                        </div>
+                    </div>
+
+                    {% if os_version or office_version or antivirus %}
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <h6 class="text-muted border-bottom pb-2 mb-2">Logiciels</h6>
+                            {% if os_version %}<span class="badge bg-secondary me-2">OS: {{ os_version.os_version }}</span>{% endif %}
+                            {% if office_version %}<span class="badge bg-info text-dark me-2">Office: {{ office_version.office_version }}</span>{% endif %}
+                            {% if antivirus %}<span class="badge bg-success me-2">Antivirus: {{ antivirus.antivirus_name }}</span>{% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr class="my-4">
+
+                    <form method="POST" action="{{ url_for('declaration.ajout_declaration', material_id=material.id) }}">
+                        <div class="mb-3">
+                            <label for="description_dec" class="form-label fw-bold">Description de la panne</label>
+                            <textarea class="form-control" id="description_dec" name="description_dec" rows="4" placeholder="Décrivez la panne rencontrée..." required></textarea>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('main.home') }}" class="btn btn-secondary">Retour</a>
+                            <button type="submit" class="btn btn-warning fw-bold">Envoyer la déclaration</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
